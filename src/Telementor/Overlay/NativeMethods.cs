@@ -44,6 +44,24 @@ namespace Telementor.Overlay
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool SetForegroundWindow(IntPtr hWnd);
 
+        private const int VK_LBUTTON = 0x01;
+        private const int VK_RBUTTON = 0x02;
+        private const int SM_SWAPBUTTON = 23;
+
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
+
+        [DllImport("user32.dll")]
+        private static extern int GetSystemMetrics(int nIndex);
+
+        /// <summary>GetAsyncKeyState reports the physical buttons, so mind mice set up for the left hand.</summary>
+        public static bool IsRightButtonDown() =>
+            (GetAsyncKeyState(GetSystemMetrics(SM_SWAPBUTTON) != 0 ? VK_LBUTTON : VK_RBUTTON) & 0x8000) != 0;
+
+        /// <summary>The window that gets the mouse at this point; click-through windows are skipped.</summary>
+        [DllImport("user32.dll")]
+        public static extern IntPtr WindowFromPoint(POINT p);
+
         [DllImport("user32.dll")]
         public static extern IntPtr SetCapture(IntPtr hWnd);
 

@@ -30,6 +30,8 @@ namespace Telementor.Overlay
         private readonly DispatcherTimer _topmostTimer;
         private readonly DispatcherTimer _saveTimer;
         private readonly DispatcherTimer _displayTimer;
+        private readonly DispatcherTimer _clickTimer;
+        private readonly RightClick _rightClick = new RightClick();
         private string? _carPath;
         private bool _applyingBounds;
         /// <summary>The overlay's own place is on a screen that's off, so it's shown somewhere else for now.</summary>
@@ -89,6 +91,9 @@ namespace Telementor.Overlay
             };
             Content = _frame;
 
+            _clickTimer = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(30) };
+            _clickTimer.Tick += (_, _) => WatchRightClick();
+
             _topmostTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             _topmostTimer.Tick += (_, _) =>
             {
@@ -98,6 +103,20 @@ namespace Telementor.Overlay
         }
 
         public bool IsUnlocked { get; private set; }
+
+        /// <summary>
+        /// Locked, the overlay passes the mouse on to the sim, so a right-click on it is noticed by looking at the
+        /// mouse. Only over the sim: any other program would open its own menu too.
+        /// </summary>
+        private void WatchRightClick()
+        {
+            bool over = IsVisible && !IsUnlocked && !_controller.MenuOpen
+                && NativeMethods.GetCursorPos(out var p) && NativeMethods.GetWindowRect(_hwnd, out var r)
+                && p.X >= r.Left && p.X < r.Right && p.Y >= r.Top && p.Y < r.Bottom
+                && NativeMethods.FindWindowW(SimWindowClass, null) is var sim && sim != IntPtr.Zero
+                && NativeMethods.WindowFromPoint(p) == sim;
+            if (_rightClick.Update(NativeMethods.IsRightButtonDown(), over)) _controller.ShowMenu();
+        }
 
         protected override void OnSourceInitialized(EventArgs e)
         {
@@ -118,6 +137,7 @@ namespace Telementor.Overlay
             HotkeyError = failed.Count == 0 ? null : string.Join(", ", failed) + " is in use by another app; use the tray menu instead.";
 
             _topmostTimer.Start();
+            _clickTimer.Start();
             AttachToSim();
             AssertTopmost();
 
@@ -362,6 +382,7 @@ namespace Telementor.Overlay
         {
             Log.Info($"Overlay window closed (car '{_carPath}')");
             _topmostTimer.Stop();
+            _clickTimer.Stop();
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
             _displayTimer.Stop();
             SavePendingBounds();
@@ -400,7 +421,7 @@ namespace Telementor.Overlay
             else if (msg == NativeMethods.WM_EXITSIZEMOVE) _inMoveLoop = false;
 
             // The whole unlocked overlay counts as title bar or border, so a right-click arrives as these.
-            // Taking both keeps Windows from showing its own window menu. Locked, clicks go to the sim.
+            // Taking both keeps Windows from showing its own window menu. Locked, see WatchRightClick.
             if (IsUnlocked && (msg == NativeMethods.WM_NCRBUTTONDOWN || msg == NativeMethods.WM_NCRBUTTONUP))
             {
                 handled = true;
