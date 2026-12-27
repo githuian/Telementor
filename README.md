@@ -87,11 +87,11 @@ src/Telementor/bin/Release/net8.0-windows/Telementor.exe "C:\Users\me\Documents\
 
 ## Using it
 
-The app runs from the tray icon; the top of its menu shows the version (and *Debug build* for Debug builds). The overlay is click-through, so it never steals input from the sim.
+The app runs from the tray icon; the top of its menu shows the version (and *Debug build* for Debug builds). The overlay is click-through, except for a right-click, which opens the tray menu.
 
 | Action | How |
 | --- | --- |
-| Move/resize the overlay | **Ctrl+Shift+L** (or tray → *Unlock overlay*) unlocks it and adds an orange border. Drag anywhere inside to move it, or drag an edge or the bottom-right corner to resize, then press it again to lock. The position is saved. Right-click the overlay to open the tray menu there. That also works while it's locked, over iRacing's window; the sim gets the click too, and loses the focus while the menu is open. If another app already owns a hotkey, a tray notification says so; use the tray menu instead. |
+| Move/resize the overlay | **Ctrl+Shift+L** (or tray → *Unlock overlay*) unlocks it and adds an orange border. Drag anywhere inside to move it, or drag an edge or the bottom-right corner to resize, then press it again to lock. The position is saved. Right-click the overlay to open the tray menu there. That also works while it's locked: only the right button is caught, and all else goes to the window below. The sim loses the focus while the menu is open. If another app already owns a hotkey, a tray notification says so; use the tray menu instead. |
 | Hide/show the overlay | **Ctrl+Shift+H**, or double-click the tray icon. The overlay also hides by itself whenever iRacing isn't in a session, and comes back when you join one (tray → *Show when not in a session* keeps it on screen). While unlocked it stays visible so you can position it. |
 | Find laps on Garage 61 | Tray → *Search Garage 61: {track} · {car}* (e.g. *Search Garage 61: Circuit de Spa-Francorchamps (Grand Prix) · Mazda MX-5 Cup*) opens Garage 61's lap search in your browser, filtered to the session's track and car. Outside a session it reads *Open Garage 61 search* and opens the unfiltered search. If Telementor doesn't know Garage 61's IDs for the combo yet, it opens the unfiltered search: pick the track and car there, copy the address bar, then choose tray → *Save Garage 61 link for this track/car (from clipboard)*. |
 | Find a track guide | Tray → *Find a track guide on YouTube: {track} · {car}* opens a YouTube search in your browser for a guide to the session's track, layout and car. It needs a session, because that's where the track and car come from. |

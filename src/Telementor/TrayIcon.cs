@@ -219,12 +219,7 @@ namespace Telementor
         public bool MenuOpen => _menu.Visible;
 
         /// <summary>Opens the menu at the mouse, for a right-click on the overlay.</summary>
-        public void ShowMenu()
-        {
-            // Without the focus, the menu wouldn't close on a click in another program.
-            NativeMethods.SetForegroundWindow(_menu.Handle);
-            _menu.Show(WF.Cursor.Position);
-        }
+        public void ShowMenu() => PopupMenu.Show(_menu);
 
         public void Refresh()
         {

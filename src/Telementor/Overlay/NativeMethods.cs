@@ -44,19 +44,76 @@ namespace Telementor.Overlay
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool SetForegroundWindow(IntPtr hWnd);
 
-        private const int VK_LBUTTON = 0x01;
-        private const int VK_RBUTTON = 0x02;
-        private const int SM_SWAPBUTTON = 23;
+        public const int WM_RBUTTONDOWN = 0x0204;
+        public const int WM_RBUTTONUP = 0x0205;
+        public const int WH_MOUSE_LL = 14;
+        public const uint GA_ROOT = 2;
+        public const uint GW_HWNDPREV = 3;
+        public const uint QS_ALLINPUT = 0x04FF;
+        public const uint MWMO_INPUTAVAILABLE = 0x0004;
+        public const uint PM_REMOVE = 0x0001;
+        public const uint INPUT_MOUSE = 0;
+
+        public delegate IntPtr HookProc(int code, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern IntPtr SetWindowsHookExW(int idHook, HookProc lpfn, IntPtr hMod, uint dwThreadId);
 
         [DllImport("user32.dll")]
-        private static extern short GetAsyncKeyState(int vKey);
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool UnhookWindowsHookEx(IntPtr hhk);
 
         [DllImport("user32.dll")]
-        private static extern int GetSystemMetrics(int nIndex);
+        public static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
 
-        /// <summary>GetAsyncKeyState reports the physical buttons, so mind mice set up for the left hand.</summary>
-        public static bool IsRightButtonDown() =>
-            (GetAsyncKeyState(GetSystemMetrics(SM_SWAPBUTTON) != 0 ? VK_LBUTTON : VK_RBUTTON) & 0x8000) != 0;
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        public static extern IntPtr GetModuleHandleW(string? lpModuleName);
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct MSG
+        {
+            public IntPtr Hwnd;
+            public uint Message;
+            public IntPtr WParam, LParam;
+            public uint Time;
+            public POINT Pt;
+        }
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool PeekMessageW(out MSG lpMsg, IntPtr hWnd, uint min, uint max, uint remove);
+
+        [DllImport("user32.dll")]
+        public static extern uint MsgWaitForMultipleObjectsEx(uint count, IntPtr handles, uint ms, uint wakeMask, uint flags);
+
+        /// <summary>INPUT for the mouse, its largest kind.</summary>
+        [StructLayout(LayoutKind.Sequential)]
+        public struct INPUT
+        {
+            public uint Type;
+            public MOUSEINPUT Mouse;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct MOUSEINPUT
+        {
+            public int X, Y;
+            public uint Data, Flags, Time;
+            public IntPtr ExtraInfo;
+        }
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern uint SendInput(uint count, INPUT[] inputs, int size);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool IsWindowVisible(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetAncestor(IntPtr hWnd, uint flags);
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetWindow(IntPtr hWnd, uint cmd);
 
         /// <summary>The window that gets the mouse at this point; click-through windows are skipped.</summary>
         [DllImport("user32.dll")]
