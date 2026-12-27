@@ -23,6 +23,8 @@ namespace Telementor.Overlay
         public const int WM_EXITSIZEMOVE = 0x0232;
         public const int WM_NCHITTEST = 0x0084;
         public const int WM_NCLBUTTONDOWN = 0x00A1;
+        public const int WM_NCRBUTTONDOWN = 0x00A4;
+        public const int WM_NCRBUTTONUP = 0x00A5;
         public const int WM_MOUSEMOVE = 0x0200;
         public const int WM_LBUTTONUP = 0x0202;
         public const int WM_CAPTURECHANGED = 0x0215;
@@ -37,6 +39,10 @@ namespace Telementor.Overlay
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool GetCursorPos(out POINT lpPoint);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool SetForegroundWindow(IntPtr hWnd);
 
         [DllImport("user32.dll")]
         public static extern IntPtr SetCapture(IntPtr hWnd);

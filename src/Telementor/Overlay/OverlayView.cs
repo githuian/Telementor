@@ -268,7 +268,22 @@ namespace Telementor.Overlay
 
             var ft = Format($"THR {st.Frame.Throttle * 100:0}%   BRK {st.Frame.Brake * 100:0}%", 11, Text, dpi, Ui);
             dc.DrawText(ft, new Point(r.Left + 5, r.Top + 2));
+
+            string? ffb = FfbText(st.Frame, _controller.Settings);
+            if (ffb == null) return;
+            var ft2 = Format(ffb, 11, Text, dpi, Ui);
+            // At the right end of the same row. The pedal text changes width, so leave room for its longest.
+            double longest = Format("THR 100%   BRK 100%", 11, Text, dpi, Ui).Width;
+            bool fits = 5 + longest + 12 + ft2.Width + 5 <= r.Width;
+            if (fits) dc.DrawText(ft2, new Point(r.Right - 5 - ft2.Width, r.Top + 2));
+            else if (r.Height >= 2 * ft.Height + 4) dc.DrawText(ft2, new Point(r.Left + 5, r.Top + 2 + ft.Height));
         }
+
+        /// <summary>The max force iRacing uses now. Null when it's turned off, unknown, or iRacing's force feedback is off.</summary>
+        internal static string? FfbText(in TelemetryFrame f, Settings settings) =>
+            settings.ShowFfbStrength && f.FfbEnabled && f.FfbMaxForce > 0
+                ? string.Create(CultureInfo.InvariantCulture, $"FFB {f.FfbMaxForce:0.0} Nm")
+                : null;
 
         /// <summary>
         /// Speed delta to the reference on top (green when faster, red when slower), then the current

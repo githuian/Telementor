@@ -133,6 +133,9 @@ namespace Telementor
         /// <summary>Keep iRacing's force feedback strength per car.</summary>
         public bool RememberFfbStrength { get; set; } = true;
 
+        /// <summary>Show the strength iRacing uses now on the overlay.</summary>
+        public bool ShowFfbStrength { get; set; } = true;
+
         /// <summary>Makes all saved cars stronger (over 100) or weaker, in percent.</summary>
         public int FfbScalePercent { get; set; } = 100;
 

@@ -33,6 +33,12 @@ namespace Telementor
             Settings.Save();
         }
 
+        public void SetShowFfbStrength(bool show)
+        {
+            Settings.ShowFfbStrength = show;
+            Settings.Save();
+        }
+
         public void SaveFfbStrengthNow()
         {
             if (!_ffb.SaveCurrent())

@@ -112,7 +112,7 @@ namespace Telementor.Overlay
         /// <summary>Moves the window there if it isn't already, and keeps it on top. In pixels.</summary>
         protected void MoveTo(int left, int top, int width, int height)
         {
-            if (!NativeMethods.GetWindowRect(Handle, out var own)) return;
+            if (Controller.MenuOpen || !NativeMethods.GetWindowRect(Handle, out var own)) return; // the menu must stay above it
             uint flags = NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_NOOWNERZORDER;
             if (left == own.Left && top == own.Top) flags |= NativeMethods.SWP_NOMOVE;
             if (width == own.Right - own.Left && height == own.Bottom - own.Top) flags |= NativeMethods.SWP_NOSIZE;

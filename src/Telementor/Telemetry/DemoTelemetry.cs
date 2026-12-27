@@ -177,6 +177,8 @@ namespace Telementor.Telemetry
                         TrackSurface = off ? TrackSurface.OffTrack : TrackSurface.OnTrack,
                         IsOnTrack = true,
                         TireCompound = 0,
+                        FfbMaxForce = 32.5f,
+                        FfbEnabled = true,
                     };
                     Place(ref f, s, lap);
                     FrameReceived?.Invoke(f);

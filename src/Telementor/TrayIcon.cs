@@ -13,6 +13,7 @@ namespace Telementor
     {
         private readonly AppController _controller;
         private readonly WF.NotifyIcon _icon;
+        private readonly WF.ContextMenuStrip _menu;
         private readonly SD.Icon _iconImage;
         private readonly WF.ToolStripMenuItem _status;
         private readonly WF.ToolStripMenuItem _track;
@@ -50,6 +51,7 @@ namespace Telementor
         private readonly WF.ToolStripMenuItem _ffb;
         private readonly WF.ToolStripMenuItem _ffbCar;
         private readonly WF.ToolStripMenuItem _ffbRemember;
+        private readonly WF.ToolStripMenuItem _ffbShow;
         private readonly WF.ToolStripMenuItem _ffbSave;
         private readonly WF.ToolStripMenuItem _ffbStronger;
         private readonly WF.ToolStripMenuItem _ffbWeaker;
@@ -128,6 +130,8 @@ namespace Telementor
             _ffbCar = new WF.ToolStripMenuItem { Enabled = false };
             _ffbRemember = new WF.ToolStripMenuItem("Remember FFB strength per car", null,
                 (_, _) => { _controller.SetRememberFfbStrength(!_controller.Settings.RememberFfbStrength); Refresh(); });
+            _ffbShow = new WF.ToolStripMenuItem("Show FFB strength on the overlay", null,
+                (_, _) => { _controller.SetShowFfbStrength(!_controller.Settings.ShowFfbStrength); Refresh(); });
             _ffbSave = new WF.ToolStripMenuItem("Save the current strength for this car", null, (_, _) => _controller.SaveFfbStrengthNow());
             _ffbStronger = new WF.ToolStripMenuItem("All cars: 5% stronger", null, (_, _) => _controller.SetFfbScale(_controller.Settings.FfbScale + 5));
             _ffbWeaker = new WF.ToolStripMenuItem("All cars: 5% weaker", null, (_, _) => _controller.SetFfbScale(_controller.Settings.FfbScale - 5));
@@ -135,7 +139,7 @@ namespace Telementor
             _ffb = new WF.ToolStripMenuItem("FFB strength");
             _ffb.DropDownItems.AddRange(new WF.ToolStripItem[]
             {
-                _ffbCar, _ffbRemember, _ffbSave, new WF.ToolStripSeparator(), _ffbStronger, _ffbWeaker, _ffbNormal,
+                _ffbCar, _ffbShow, _ffbRemember, _ffbSave, new WF.ToolStripSeparator(), _ffbStronger, _ffbWeaker, _ffbNormal,
             });
 
             _installUpdate = new WF.ToolStripMenuItem("Install update", null, (_, _) => _controller.PromptInstallUpdate()) { Visible = false };
@@ -144,7 +148,7 @@ namespace Telementor
             _autoUpdates = new WF.ToolStripMenuItem("Check for updates automatically", null,
                 (_, _) => { _controller.SetCheckForUpdates(!_controller.Settings.CheckForUpdates); Refresh(); });
 
-            var menu = new WF.ContextMenuStrip();
+            var menu = _menu = new WF.ContextMenuStrip();
             menu.Items.Add(new WF.ToolStripMenuItem(AppVersion.Label) { Enabled = false });
             menu.Items.Add(_installUpdate);
             menu.Items.Add(_status);
@@ -210,6 +214,16 @@ namespace Telementor
                 click?.Invoke();
             };
             Refresh();
+        }
+
+        public bool MenuOpen => _menu.Visible;
+
+        /// <summary>Opens the menu at the mouse, for a right-click on the overlay.</summary>
+        public void ShowMenu()
+        {
+            // Without the focus, the menu wouldn't close on a click in another program.
+            NativeMethods.SetForegroundWindow(_menu.Handle);
+            _menu.Show(WF.Cursor.Position);
         }
 
         public void Refresh()
@@ -295,6 +309,7 @@ namespace Telementor
             _ffbCar.Text = string.IsNullOrEmpty(car) ? "No car loaded"
                 : nm != null ? $"Saved for this car: max force {nm:0.0} Nm"
                 : "Not saved for this car yet: set it in iRacing";
+            _ffbShow.Checked = settings.ShowFfbStrength;
             _ffbRemember.Checked = on;
             _ffbSave.Enabled = on && _controller.Connected && !_controller.DemoMode;
             _ffbStronger.Enabled = on && scale < Settings.MaxFfbScale;

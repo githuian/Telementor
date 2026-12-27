@@ -382,7 +382,7 @@ namespace Telementor.Overlay
 
         private void AssertTopmost()
         {
-            if (_hwnd == IntPtr.Zero || !IsVisible) return;
+            if (_hwnd == IntPtr.Zero || !IsVisible || _controller.MenuOpen) return; // the menu must stay above it
             NativeMethods.SetWindowPos(_hwnd, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
                 NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_NOOWNERZORDER);
         }
@@ -398,6 +398,16 @@ namespace Telementor.Overlay
 
             if (msg == NativeMethods.WM_ENTERSIZEMOVE) _inMoveLoop = true;
             else if (msg == NativeMethods.WM_EXITSIZEMOVE) _inMoveLoop = false;
+
+            // The whole unlocked overlay counts as title bar or border, so a right-click arrives as these.
+            // Taking both keeps Windows from showing its own window menu. Locked, clicks go to the sim.
+            if (IsUnlocked && (msg == NativeMethods.WM_NCRBUTTONDOWN || msg == NativeMethods.WM_NCRBUTTONUP))
+            {
+                handled = true;
+                // Not from inside this message: a menu item can close or replace this window.
+                if (msg == NativeMethods.WM_NCRBUTTONUP && !IsUserDragging) Dispatcher.BeginInvoke(new Action(_controller.ShowMenu));
+                return IntPtr.Zero;
+            }
 
             // The window has no WS_THICKFRAME (it's a transparent layered popup), so Windows ignores
             // sizing hit-test codes. Edge/corner drags are done here instead: capture the mouse on

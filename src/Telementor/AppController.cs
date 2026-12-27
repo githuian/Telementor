@@ -442,7 +442,7 @@ namespace Telementor
 
         // ---- telemetry thread ----
 
-        private void OnConnectionChanged(bool connected)
+        internal void OnConnectionChanged(bool connected)
         {
             Log.Info(connected ? "iRacing connected (in a session)" : "iRacing disconnected");
             _connected = connected;
@@ -848,7 +848,7 @@ namespace Telementor
             }
         }
 
-        private void OnFrame(TelemetryFrame f)
+        internal void OnFrame(TelemetryFrame f)
         {
             double now = Now;
             // Recorder first, so the lap in progress always covers the newest frame the overlay can see.
@@ -1254,6 +1254,12 @@ namespace Telementor
                 _tray?.Notify("Couldn't open the laps folder", ex.Message);
             }
         }
+
+        /// <summary>The tray menu is on screen, opened from the tray or the overlay.</summary>
+        public bool MenuOpen => _tray?.MenuOpen ?? false;
+
+        /// <summary>Opens the tray menu at the mouse.</summary>
+        public void ShowMenu() => _tray?.ShowMenu();
 
         public void OnTrayStateChanged()
         {
