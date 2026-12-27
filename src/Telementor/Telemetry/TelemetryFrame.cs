@@ -34,6 +34,8 @@ namespace Telementor.Telemetry
         public float? VelocityX;   // m/s, forwards
         public float? VelocityY;   // m/s, to the left
         public double? Lat, Lon;   // degrees; iRacing only has these in .ibt files, not live
+        public float FfbMaxForce;  // Nm, lower is stronger; 0 when unknown
+        public bool FfbEnabled;
     }
 
     public readonly struct VarAccessor
@@ -78,7 +80,8 @@ namespace Telementor.Telemetry
     {
         public VarAccessor SessionTime, Lap, LapDistPct, LapDist, Speed, Throttle, ThrottleRaw, Brake, Gear,
             SteeringWheelAngle, OnPitRoad, PlayerTrackSurface, IsOnTrack, PlayerTireCompound,
-            Yaw, VelocityX, VelocityY, Lat, Lon;
+            Yaw, VelocityX, VelocityY, Lat, Lon,
+            SteeringWheelMaxForceNm, SteeringFFBEnabled;
 
         public static VarLayout Build(IEnumerable<IrsdkVarHeader> headers)
         {
@@ -109,6 +112,8 @@ namespace Telementor.Telemetry
                 VelocityY = Get("VelocityY"),
                 Lat = Get("Lat"),
                 Lon = Get("Lon"),
+                SteeringWheelMaxForceNm = Get("SteeringWheelMaxForceNm"),
+                SteeringFFBEnabled = Get("SteeringFFBEnabled"),
             };
         }
 
@@ -138,6 +143,8 @@ namespace Telementor.Telemetry
                 VelocityY = VelocityY.Exists ? (float)VelocityY.Read(rec, 0) : null,
                 Lat = Lat.Exists ? Lat.Read(rec, 0) : null,
                 Lon = Lon.Exists ? Lon.Read(rec, 0) : null,
+                FfbMaxForce = (float)SteeringWheelMaxForceNm.Read(rec, 0),
+                FfbEnabled = SteeringFFBEnabled.Read(rec, 1) != 0,
             };
         }
 

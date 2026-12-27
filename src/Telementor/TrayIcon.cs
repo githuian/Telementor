@@ -47,6 +47,13 @@ namespace Telementor
         private readonly WF.ToolStripMenuItem _installUpdate;
         private readonly WF.ToolStripMenuItem _checkUpdates;
         private readonly WF.ToolStripMenuItem _autoUpdates;
+        private readonly WF.ToolStripMenuItem _ffb;
+        private readonly WF.ToolStripMenuItem _ffbCar;
+        private readonly WF.ToolStripMenuItem _ffbRemember;
+        private readonly WF.ToolStripMenuItem _ffbSave;
+        private readonly WF.ToolStripMenuItem _ffbStronger;
+        private readonly WF.ToolStripMenuItem _ffbWeaker;
+        private readonly WF.ToolStripMenuItem _ffbNormal;
         private Action? _balloonClick;
 
         public TrayIcon(AppController controller)
@@ -118,6 +125,19 @@ namespace Telementor
             _garage61AutoPick = new WF.ToolStripMenuItem("Auto-pick fastest Garage 61 lap (Downloads + laps folder)", null,
                 (_, _) => { _controller.SetAutoPickGarage61(!_controller.Settings.AutoPickGarage61); Refresh(); });
 
+            _ffbCar = new WF.ToolStripMenuItem { Enabled = false };
+            _ffbRemember = new WF.ToolStripMenuItem("Remember FFB strength per car", null,
+                (_, _) => { _controller.SetRememberFfbStrength(!_controller.Settings.RememberFfbStrength); Refresh(); });
+            _ffbSave = new WF.ToolStripMenuItem("Save the current strength for this car", null, (_, _) => _controller.SaveFfbStrengthNow());
+            _ffbStronger = new WF.ToolStripMenuItem("All cars: 5% stronger", null, (_, _) => _controller.SetFfbScale(_controller.Settings.FfbScale + 5));
+            _ffbWeaker = new WF.ToolStripMenuItem("All cars: 5% weaker", null, (_, _) => _controller.SetFfbScale(_controller.Settings.FfbScale - 5));
+            _ffbNormal = new WF.ToolStripMenuItem("All cars: back to 100%", null, (_, _) => _controller.SetFfbScale(100));
+            _ffb = new WF.ToolStripMenuItem("FFB strength");
+            _ffb.DropDownItems.AddRange(new WF.ToolStripItem[]
+            {
+                _ffbCar, _ffbRemember, _ffbSave, new WF.ToolStripSeparator(), _ffbStronger, _ffbWeaker, _ffbNormal,
+            });
+
             _installUpdate = new WF.ToolStripMenuItem("Install update", null, (_, _) => _controller.PromptInstallUpdate()) { Visible = false };
             _installUpdate.Font = new SD.Font(_installUpdate.Font, SD.FontStyle.Bold);
             _checkUpdates = new WF.ToolStripMenuItem("Check for updates now", null, (_, _) => _controller.CheckForUpdates(manual: true));
@@ -162,6 +182,7 @@ namespace Telementor
             menu.Items.Add(_fill);
             menu.Items.Add(_mph);
             menu.Items.Add(_offTrack);
+            menu.Items.Add(_ffb);
             menu.Items.Add(_pinnable);
             menu.Items.Add(_startup);
             menu.Items.Add(_demo);
@@ -251,6 +272,7 @@ namespace Telementor
                 ? "Find a track guide on YouTube: " + Truncate(session!.Describe(), 80).Replace("&", "&&")
                 : "Find a track guide on YouTube (join a session first)";
             RefreshGarage61Login();
+            RefreshFfb();
 
             var update = _controller.AvailableUpdate;
             _installUpdate.Visible = update != null;
@@ -260,6 +282,24 @@ namespace Telementor
 
             string tip = "Telementor — " + (_controller.Connected ? "connected" : "waiting for iRacing");
             _icon.Text = Truncate(tip, 63);
+        }
+
+        private void RefreshFfb()
+        {
+            var settings = _controller.Settings;
+            bool on = settings.RememberFfbStrength;
+            int scale = settings.FfbScale;
+            string? car = _controller.DemoMode ? null : _controller.Session?.CarPath;
+            var nm = settings.GetFfbMaxForce(car);
+            _ffb.Text = scale == 100 ? "FFB strength" : $"FFB strength (all cars {scale}%)";
+            _ffbCar.Text = string.IsNullOrEmpty(car) ? "No car loaded"
+                : nm != null ? $"Saved for this car: max force {nm:0.0} Nm"
+                : "Not saved for this car yet: set it in iRacing";
+            _ffbRemember.Checked = on;
+            _ffbSave.Enabled = on && _controller.Connected && !_controller.DemoMode;
+            _ffbStronger.Enabled = on && scale < Settings.MaxFfbScale;
+            _ffbWeaker.Enabled = on && scale > Settings.MinFfbScale;
+            _ffbNormal.Enabled = on && scale != 100;
         }
 
         private void RefreshGarage61Login()

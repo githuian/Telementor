@@ -130,6 +130,42 @@ namespace Telementor
             CarShowSpeedChart[carPath] = show;
         }
 
+        /// <summary>Keep iRacing's force feedback strength per car.</summary>
+        public bool RememberFfbStrength { get; set; } = true;
+
+        /// <summary>Makes all saved cars stronger (over 100) or weaker, in percent.</summary>
+        public int FfbScalePercent { get; set; } = 100;
+
+        public const int MinFfbScale = 50;
+        public const int MaxFfbScale = 130;
+        /// <summary>The strongest setting ever sent to the wheel.</summary>
+        public const double MinFfbMaxForce = 2; // Nm
+
+        [JsonIgnore]
+        public int FfbScale => Math.Clamp(FfbScalePercent, MinFfbScale, MaxFfbScale);
+
+        /// <summary>
+        /// Max force in Nm at 100%, keyed by iRacing CarPath. Replaced rather than changed, because it's
+        /// written on the telemetry thread and may be being saved on another.
+        /// </summary>
+        public Dictionary<string, double> CarFfbMaxForce { get; set; } = new Dictionary<string, double>();
+
+        /// <summary>The max force to use for this car now, or null when none is saved.</summary>
+        public double? GetFfbMaxForce(string? carPath)
+        {
+            if (string.IsNullOrEmpty(carPath) || CarFfbMaxForce == null) return null;
+            if (!CarFfbMaxForce.TryGetValue(carPath, out var nm) || !(nm > 0) || nm > 1000) return null;
+            return Math.Max(MinFfbMaxForce, nm * 100 / FfbScale);
+        }
+
+        /// <summary>Saves the max force in use for this car, at the current scale.</summary>
+        public void SetFfbMaxForce(string carPath, double nm)
+        {
+            var cars = CarFfbMaxForce != null ? new Dictionary<string, double>(CarFfbMaxForce) : new Dictionary<string, double>();
+            cars[carPath] = Math.Round(nm * FfbScale / 100, 3);
+            CarFfbMaxForce = cars;
+        }
+
         /// <summary>Garage 61 CSV used as the reference; reloaded on startup.</summary>
         public string? Garage61Reference { get; set; }
 

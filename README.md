@@ -111,6 +111,7 @@ The app runs from the tray icon; the top of its menu shows the version (and *Deb
 | Shaded reference traces | Tray → *Shade under reference traces* (on by default; turn it off to draw the reference as plain lines) |
 | Speed units | Tray → *Speed in mph* (km/h by default) |
 | Off-track rule | Tray → *Off-track invalidates lap* (on by default) |
+| FFB strength per car | Tray → *FFB strength*. Telementor remembers iRacing's force feedback strength for each car and sets it when you load that car (on by default), so all cars can share one iRacing controls profile. See [FFB strength per car](#ffb-strength-per-car). |
 | Pin the overlay in VR | Tray → *Pinnable window (for VR window pinning)*. The overlay becomes a normal app window (with a taskbar button) so tools like Pimax's window pinning or OpenKneeboard can list it. It's no longer attached to the sim window, so on the desktop it may fall behind a borderless sim. |
 | Start with Windows | Tray → *Start with Windows* (off by default; adds Telementor to your user's startup apps, no admin needed) |
 | Try it without iRacing | Tray → *Demo mode (fake iRacing session)*, or start with `Telementor.exe --demo`. A made-up car laps a made-up 3.6 km track so you can see the overlay, deltas and personal bests; real iRacing is ignored until you turn it off. Demo laps are saved as `demo_telementor_demo.json` in the laps folder. |
@@ -130,6 +131,22 @@ The app runs from the tray icon; the top of its menu shows the version (and *Deb
   The car's automatic downshift blips are left out: your live throttle never shows more than the pedal
   itself (iRacing's `ThrottleRaw`), and short throttle spikes at a downshift while braking are hidden in the
   reference, including ones the driver made by foot. Files on disk aren't changed.
+
+## FFB strength per car
+
+Change the strength in iRacing as usual, with the slider or the *Auto* button, and Telementor saves it for that car
+once it has stayed put for a second. The next time you load the car, it sets that strength again. Everything else about
+force feedback and controls is left to iRacing. To share those settings between cars, use one controls profile for them.
+
+- A car without a saved strength is left alone, so it starts with whatever iRacing uses. If that's already right, choose
+  tray → *FFB strength* → *Save the current strength for this car*.
+- *All cars: 5% stronger* and *5% weaker* change every saved car together, between 50% and 130%.
+- Telementor sets the strength only while you're out of the car, or stopped in the pits. It never does on track.
+- Values are iRacing's max force in Nm, where **lower is stronger**.
+- It does nothing while iRacing's own force feedback is off, for example because another app drives the wheel. Don't let
+  another app change iRacing's strength too: Telementor would save its changes as yours.
+
+To turn it off, untick *Remember FFB strength per car*.
 
 ## Dry and wet tires
 
@@ -255,6 +272,7 @@ primary screen if you never have.
 ```
 src/Telementor/
   Telemetry/   irsdk header/var parsing, live memory-map reader, .ibt reader, session YAML
+  Ffb/         force feedback strength per car
   Laps/        LapRecorder (shared by live + .ibt), LapData (2000-bin grid), LapStore,
                LapLibrary (laps-folder search + .ibt index), Garage 61 CSV import and auto-pick
   Overlay/     click-through topmost window, OnRender-based renderer, Win32 interop

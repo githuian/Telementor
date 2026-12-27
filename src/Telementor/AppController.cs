@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using Telementor.Ffb;
 using Telementor.Garage61;
 using Telementor.Laps;
 using Telementor.Overlay;
@@ -141,6 +142,7 @@ namespace Telementor
             _garage61Tires = new Garage61Tires(garage61);
             _teamLapsFolder = teamLapsFolder;
             _ghostsFolder = ghostsFolder ?? GhostLaps.DefaultFolder;
+            _ffb = new FfbKeeper(settings, IrsdkCommands.SetFfbMaxForce);
             _recorder.OffTrackInvalidates = Settings.OffTrackInvalidatesLap;
             LapStore.Folder = Settings.EffectiveLapsFolder;
         }
@@ -176,6 +178,7 @@ namespace Telementor
             _demo.SessionInfoChanged += s => { if (_demoMode) OnSessionInfoChanged(s); };
             _demo.FrameReceived += f => { if (_demoMode) OnFrame(f); };
             _recorder.LapCompleted += OnLapCompleted;
+            StartFfb();
             _live.Start();
             if (args.Any(a => string.Equals(a, "--demo", StringComparison.OrdinalIgnoreCase))) SetDemoMode(true);
 
