@@ -53,8 +53,8 @@ namespace Telementor.Garage61
             int drivers = usable.Select(l => l.Driver?.Id).Distinct().Count();
             string onTires = now == TireType.Unknown ? "" : now == TireType.Wet ? " on wet tires" : " on dry tires";
             Log.Info($"Garage 61 team '{team.Slug}': {laps.Count} lap(s) for track {track}, car {car}, {setup} setup this season; "
-                + $"{usable.Count} usable{onTires}. Compounds: "
-                + string.Join(", ", laps.GroupBy(l => l.TireCompound).Select(g => $"{g.Key?.ToString(CultureInfo.InvariantCulture) ?? "?"} x{g.Count()}")));
+                + $"{usable.Count} usable{onTires}. Garage 61 compounds: "
+                + string.Join(", ", laps.GroupBy(l => l.Garage61Compound).Select(g => $"{g.Key?.ToString(CultureInfo.InvariantCulture) ?? "?"} x{g.Count()}")));
 
             if (usable.Count == 0)
             {

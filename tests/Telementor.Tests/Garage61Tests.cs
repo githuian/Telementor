@@ -264,14 +264,27 @@ namespace Telementor.Tests
             });
         }
 
+        /// <summary>Garage 61 counts compounds from 1, iRacing from 0.</summary>
+        [Theory]
+        [InlineData(1, TireType.Dry)]
+        [InlineData(2, TireType.Wet)]
+        [InlineData(0, TireType.Unknown)]
+        [InlineData(null, TireType.Unknown)]
+        public async Task Reads_the_tires_of_a_Garage_61_lap(int? compound, TireType expected)
+        {
+            _site.Laps["LAP"] = FakeGarage61.Lap("LAP", 60, "A", compound: compound);
+            var lap = await (await LoggedInAsync()).GetLapAsync("LAP", CancellationToken.None);
+            Assert.Equal(expected, Session("0").TiresOf(lap.TireCompound));
+        }
+
         [Fact]
         public async Task Searches_for_laps_on_the_same_tires()
         {
             _site.LapsBySetup["1"].AddRange(new[]
             {
-                FakeGarage61.Lap("dry", 50, "A", wetness: 0, compound: 0),
-                FakeGarage61.Lap("damp", 55, "A", wetness: 20, compound: 0),
-                FakeGarage61.Lap("wet", 60, "A", wetness: 80, compound: 1),
+                FakeGarage61.Lap("dry", 50, "A", wetness: 0, compound: 1),
+                FakeGarage61.Lap("damp", 55, "A", wetness: 20, compound: 1),
+                FakeGarage61.Lap("wet", 60, "A", wetness: 80, compound: 2),
             });
             foreach (var (id, time) in new[] { ("dry", 50.0), ("damp", 55.0), ("wet", 60.0) }) _site.Csvs[id] = FakeGarage61.Csv(time);
             var client = await LoggedInAsync();
@@ -299,8 +312,8 @@ namespace Telementor.Tests
             }
             Export("DRY", "00.50.000", 50);
             string wetFile = Export("WET (1)", "01.00.000", 60), hiddenFile = Export("HIDDEN", "00.55.000", 55);
-            _site.Laps["DRY"] = FakeGarage61.Lap("DRY", 50, "A", compound: 0);
-            _site.Laps["WET"] = FakeGarage61.Lap("WET", 60, "A", compound: 1);
+            _site.Laps["DRY"] = FakeGarage61.Lap("DRY", 50, "A", compound: 1);
+            _site.Laps["WET"] = FakeGarage61.Lap("WET", 60, "A", compound: 2);
 
             var tires = new Garage61Tires(await LoggedInAsync());
             var folders = new[] { new Garage61AutoPick.SearchFolder(LapsFolder, true) };
@@ -321,8 +334,8 @@ namespace Telementor.Tests
         [Fact]
         public async Task Joining_a_session_loads_the_team_lap_and_follows_the_tires()
         {
-            _site.LapsBySetup["2"].Add(FakeGarage61.Lap("dry", 60, "Dry", wetness: 0, compound: 0));
-            _site.LapsBySetup["2"].Add(FakeGarage61.Lap("wet", 70, "Wet", wetness: 80, compound: 1));
+            _site.LapsBySetup["2"].Add(FakeGarage61.Lap("dry", 60, "Dry", wetness: 0, compound: 1));
+            _site.LapsBySetup["2"].Add(FakeGarage61.Lap("wet", 70, "Wet", wetness: 80, compound: 2));
             _site.Csvs["dry"] = FakeGarage61.Csv(60);
             _site.Csvs["wet"] = FakeGarage61.Csv(70);
             var client = await LoggedInAsync();

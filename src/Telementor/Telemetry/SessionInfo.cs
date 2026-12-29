@@ -39,7 +39,7 @@ namespace Telementor.Telemetry
         /// <summary>The car's tire compounds by index, e.g. 0 "Hard", 1 "Wet". Empty when iRacing doesn't say.</summary>
         private readonly Dictionary<int, string> _compounds = new Dictionary<int, string>();
 
-        /// <summary>Whether a compound (PlayerTireCompound, or Garage 61's number for a lap) is a dry or a wet tire.</summary>
+        /// <summary>Whether a compound (iRacing's number, as in PlayerTireCompound) is a dry or a wet tire.</summary>
         public TireType TiresOf(int? compound) =>
             compound is int c && _compounds.TryGetValue(c, out var type)
                 ? type.Contains("wet", StringComparison.OrdinalIgnoreCase) ? TireType.Wet : TireType.Dry

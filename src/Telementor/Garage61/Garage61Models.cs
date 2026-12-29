@@ -77,8 +77,14 @@ namespace Telementor.Garage61
         public bool CanViewTelemetry { get; set; }
         /// <summary>Garage 61 has the lap's iRacing ghost file.</summary>
         public bool GhostAvailable { get; set; }
-        /// <summary>Taken to be iRacing's own number for the compound; Garage 61 doesn't say.</summary>
-        public int? TireCompound { get; set; }
+        /// <summary>
+        /// The compound as Garage 61 numbers it: one higher than iRacing, so 1 is usually the dry tire and 2 the wet.
+        /// Undocumented, but clear from the lap times. 0 comes with both dry and wet laps, so it says nothing.
+        /// </summary>
+        [JsonPropertyName("tireCompound")] public int? Garage61Compound { get; set; }
+
+        /// <summary>The compound as iRacing numbers it, for SessionInfo.TiresOf. Null when unknown.</summary>
+        [JsonIgnore] public int? TireCompound => Garage61Compound > 0 ? Garage61Compound - 1 : null;
 
         [JsonIgnore]
         public string DriverName
